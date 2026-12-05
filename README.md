@@ -8,6 +8,11 @@ In order to run a scenario use the command
 ```shell
 python run.py <scenario file>
 ```
+The following scenarios are already available in scenarios/
+- convection_boundaries
+- insulated_heat_gen
+- isothermal_boundaries
+- multi_metal_plate
 
 ## Setting Up a Scenario
 
