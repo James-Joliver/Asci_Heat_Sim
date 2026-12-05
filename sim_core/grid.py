@@ -70,6 +70,7 @@ class Grid:
                 )
 
         # Place Probes
+        probe_print = ""
         if probes:
             for probe in probes:
                 if (
@@ -77,19 +78,19 @@ class Grid:
                     and 1 <= probe.row < self.row - 1
                 ):
                     self.grid_visual[probe.row][probe.column] = probe.visual
-
-        # Draw Frame
-        probe_print = ""
-        for probe in probes:
-            probe_print = (
-                probe_print
-                + "\n"
-                + f"{probe.name} at Row {probe.row} Column {probe.column} temperature: {self.grid[probe.column][probe.row].temperature:.3f}"
-            )
+            for probe in probes:
+                probe_print = (
+                    probe_print
+                    + "\n"
+                    + f"{probe.name} at Row {probe.row} Column {probe.column} temperature: {self.grid[probe.column][probe.row].temperature:.3f}"
+                )
 
         other_print_full = ""
-        for string in other_print:
-            other_print_full = other_print_full + "\n" + string
+
+        # Draw Frame
+        if other_print:
+            for string in other_print:
+                other_print_full = other_print_full + "\n" + string
 
         output = (
             "\033[H"
