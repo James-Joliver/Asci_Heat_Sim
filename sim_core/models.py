@@ -13,6 +13,8 @@ class Probe:
 class Material:
     name: str
     thermal_conductivity: float | None = None
+    heat_capacity: float | None = None
+    density: float | None = None
     is_convection: bool = False
     convection_coef: float | None = None
 
@@ -21,6 +23,7 @@ class Material:
 class GridSpec:
     rows: int
     columns: int
+    is_transient: bool = False
     dx: float = 1
     dy: float = 1
     dz: float = 1

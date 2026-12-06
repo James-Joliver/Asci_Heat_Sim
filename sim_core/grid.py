@@ -18,6 +18,7 @@ class Grid:
         self.min_T = 0
         self.convergence_threshold = world_specs.convergence_threshold
         self.is_converged = False
+        self.is_transient = world_specs.is_transient
 
         self.grid = [
             [
@@ -30,6 +31,7 @@ class Grid:
             [self.grid[column][row].visual for column in range(self.column)]
             for row in range(self.row)
         ]
+        self.dt = 10
 
         # Clear Screen
         print("\033[2J")
@@ -47,7 +49,7 @@ class Grid:
                 up = self.grid[column][row - 1]
                 down = self.grid[column][row + 1]
 
-                current.update(left, right, up, down)
+                current.update(left, right, up, down, self.dt)
                 diff_sum += abs(T_p - current.temperature)
 
         if diff_sum <= self.convergence_threshold:
@@ -142,5 +144,11 @@ class Grid:
         for column in range(column1, column2 + 1):
             for row in range(row1, row2 + 1):
                 self.grid[column][row] = Cell(
-                    T_0, material, self.dimensions, q_dot, is_isothermal
+                    T_0,
+                    material,
+                    self.dimensions,
+                    q_dot,
+                    is_isothermal,
+                    self.is_transient,
+                    self.dt,
                 )
