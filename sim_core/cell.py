@@ -7,9 +7,9 @@ class Cell:
         q_dot=0.0,
         is_isothermal=False,
         is_transient=False,
-        dt=0.0,
     ):
         self.temperature = T_0
+        self.temp_p = T_0
         self.name = material.name
         self.visual = "##"
         self.is_isothermal = is_isothermal
@@ -73,7 +73,9 @@ class Cell:
         )
 
         conductivities_sum = left.right_G + right.left_G + up.down_G + down.up_G
+
         F = (self.density * self.heat_capacity * self.volume) / dt
+
         self.temperature = (
-            conduct_temp_mult + self.heat_generation + F * self.temperature
+            conduct_temp_mult + self.heat_generation + F * self.temp_p
         ) / (F + conductivities_sum)

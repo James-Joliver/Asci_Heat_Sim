@@ -4,7 +4,7 @@ from pathlib import Path
 import time
 
 
-def run_loop(grid, probes):
+def run_steady_state(grid, probes):
     DRAW_INTERVAL = 1 / 30
     start_time = time.perf_counter()
     last_draw = start_time
@@ -32,6 +32,22 @@ def run_loop(grid, probes):
         )
     except KeyboardInterrupt:
         print("\nStopped")
+
+
+def run_transient(grid, probes):
+
+    dt = grid.dt
+    while True:  # grid.is_converged == False:
+        while grid.step_complete == False:
+            grid.update_grid(dt)
+        dt += grid.dt
+        grid.step_complete = False
+        grid.draw_grid(
+            [
+                f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
+            ],
+            probes,
+        )
 
 
 def list_scenarios():
@@ -65,7 +81,10 @@ def main() -> None:
         raise AttributeError(
             f"Scenario '{scenario_name}' must define a setup() function"
         )
-    run_loop(grid, probes)
+    if grid.is_transient:
+        run_transient(grid, probes)
+    else:
+        run_steady_state(grid, probes)
 
 
 if __name__ == "__main__":

@@ -28,3 +28,4 @@ class GridSpec:
     dy: float = 1
     dz: float = 1
     convergence_threshold: float = 0.05
+    dt: float | None = None

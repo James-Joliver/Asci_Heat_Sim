@@ -6,7 +6,13 @@ def setup() -> None:
     ROWS = 50
     COLUMNS = 50
     world_data = GridSpec(
-        rows=ROWS, columns=COLUMNS, is_transient=True, dx=0.001, dy=0.001, dz=0.001
+        rows=ROWS,
+        columns=COLUMNS,
+        is_transient=True,
+        dx=0.001,
+        dy=0.001,
+        dz=0.001,
+        dt=0.001,
     )
     grid = Grid(world_data)
 
