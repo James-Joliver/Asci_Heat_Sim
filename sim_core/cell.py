@@ -11,7 +11,8 @@ class Cell:
         self.temperature = T_0
         self.temp_p = T_0
         self.name = material.name
-        self.visual = "##"
+        code = 16
+        self.visual = f"\033[48;5;{code}m  \033[0m"
         self.is_isothermal = is_isothermal
         self.is_transient = is_transient
 
