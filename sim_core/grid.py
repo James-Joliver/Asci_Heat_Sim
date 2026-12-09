@@ -65,9 +65,8 @@ class Grid:
 
         for column in range(1, self.column - 1):
             for row in range(1, self.row - 1):
-                self.grid_visual[row][column] = self._choose_visual(
-                    self.grid[column][row].temperature, step
-                )
+                color = self._choose_visual(self.grid[column][row].temperature, step)
+                self.grid_visual[row][column] = f"\033[48;5;{color}m  \033[0m"
 
         # Place Probes
         probe_print = ""
@@ -84,6 +83,8 @@ class Grid:
                     + "\n"
                     + f"{probe.name} at Row {probe.row} Column {probe.column} temperature: {self.grid[probe.column][probe.row].temperature:.3f}"
                 )
+
+                # "██"
 
         other_print_full = ""
 
@@ -102,30 +103,46 @@ class Grid:
         print(output, end="")
 
     def _choose_visual(self, temp, step):
-        if step <= 0.05:
-            return ".."
-        if temp <= self.min_T + step:
-            return "__"
-        elif temp > self.min_T + step and temp <= self.min_T + step * 2:
-            return ".."
-        elif temp > self.min_T + step * 2 and temp <= self.min_T + step * 3:
-            return ",,"
-        elif temp > self.min_T + step * 3 and temp <= self.min_T + step * 4:
-            return "▁▁"
-        elif temp > self.min_T + step * 4 and temp <= self.min_T + step * 5:
-            return "▂▂"
-        elif temp > self.min_T + step * 5 and temp <= self.min_T + step * 6:
-            return "▃▃"
-        elif temp > self.min_T + step * 6 and temp <= self.min_T + step * 7:
-            return "▄▄"
-        elif temp > self.min_T + step * 7 and temp <= self.min_T + step * 8:
-            return "▅▅"
-        elif temp > self.min_T + step * 8 and temp <= self.min_T + step * 9:
-            return "▆▆"
-        elif temp > self.min_T + step * 9:
-            return "██"
 
-        return "##"
+        # TODO: Move this elsewhere so it only gets made one time
+        # Pass it to __init__ so you can choose different gradients
+        thermal_color_dict = {
+            1: 17,
+            2: 53,
+            3: 89,
+            4: 125,
+            5: 166,
+            6: 202,
+            7: 208,
+            8: 214,
+            9: 220,
+            10: 226,
+            11: 229,
+        }
+        if step <= 0.05:
+            return thermal_color_dict[1]
+        if temp <= self.min_T + step:
+            return thermal_color_dict[2]
+        elif temp > self.min_T + step and temp <= self.min_T + step * 2:
+            return thermal_color_dict[3]
+        elif temp > self.min_T + step * 2 and temp <= self.min_T + step * 3:
+            return thermal_color_dict[4]
+        elif temp > self.min_T + step * 3 and temp <= self.min_T + step * 4:
+            return thermal_color_dict[5]
+        elif temp > self.min_T + step * 4 and temp <= self.min_T + step * 5:
+            return thermal_color_dict[6]
+        elif temp > self.min_T + step * 5 and temp <= self.min_T + step * 6:
+            return thermal_color_dict[7]
+        elif temp > self.min_T + step * 6 and temp <= self.min_T + step * 7:
+            return thermal_color_dict[8]
+        elif temp > self.min_T + step * 7 and temp <= self.min_T + step * 8:
+            return thermal_color_dict[9]
+        elif temp > self.min_T + step * 8 and temp <= self.min_T + step * 9:
+            return thermal_color_dict[10]
+        elif temp > self.min_T + step * 9:
+            return thermal_color_dict[11]
+
+        return 16
 
     def add_cell(
         self,
