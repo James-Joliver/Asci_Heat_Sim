@@ -24,9 +24,6 @@ class GridSpec:
     rows: int
     columns: int
     probes: list[Probe] | None = None
-    is_transient: bool = False
     dx: float = 1
     dy: float = 1
     dz: float = 1
-    convergence_threshold: float = 0.05
-    dt: float | None = None

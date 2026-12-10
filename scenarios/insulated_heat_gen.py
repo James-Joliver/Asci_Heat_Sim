@@ -9,7 +9,7 @@ def setup():
     world_data = GridSpec(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(world_data)
 
-    solver = SteadyStateSolver(world_data)
+    solver = SteadyStateSolver(convergence_threshold=0.05)
     # ==============================================================================
     #                           Add Cells
     # ==============================================================================

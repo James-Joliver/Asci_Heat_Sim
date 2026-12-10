@@ -2,14 +2,16 @@ import importlib
 import sys
 from pathlib import Path
 import time
+from sim_core import SteadyStateSolver, TransientSolver
 
 
+# TODO: perhaps turn this into a class of sime kind. I don't love the structure that I have going on here.
 def run_steady_state(grid, solver):
     DRAW_INTERVAL = 1 / 30
     start_time = time.perf_counter()
     last_draw = start_time
     try:
-        while grid.is_converged == False:
+        while solver.is_converged == False:
             solver.update_temps(grid)
 
             now = time.perf_counter()
@@ -78,10 +80,12 @@ def main() -> None:
         raise AttributeError(
             f"Scenario '{scenario_name}' must define a setup() function"
         )
-    if grid.is_transient:
+    if isinstance(solver, TransientSolver):
         run_transient(grid, solver)
-    else:
+    elif isinstance(solver, SteadyStateSolver):
         run_steady_state(grid, solver)
+    else:
+        raise TypeError("solver is not a valid solver class")
 
 
 if __name__ == "__main__":

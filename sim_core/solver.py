@@ -3,18 +3,12 @@
 
 
 class Solver:
-    def __init__(self, world_specs):
+    # NOTE: Should I just have Solver own the grid or have it passed here every update?
+    def __init__(self, convergence_threshold: float):
 
-        self.max_T = 0
-        self.min_T = 0
-        self.convergence_threshold = world_specs.convergence_threshold
+        self.convergence_threshold = convergence_threshold
         self.is_converged = False
-        # self.is_transient = world_specs.is_transient
         self.step_complete = False
-        self.dt = world_specs.dt
-
-        # Clear Screen
-        print("\033[2J")
 
 
 class SteadyStateSolver(Solver):
@@ -55,6 +49,10 @@ class SteadyStateSolver(Solver):
 
 
 class TransientSolver(Solver):
+    def __init__(self, convergence_threshold, dt):
+        super().__init__(convergence_threshold)
+        self.dt = dt
+
     def update_grid(self, grid, dt):
         # Update Each Cell
         diff_sum = 0.0

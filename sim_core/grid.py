@@ -8,13 +8,6 @@ insulator_material = Material(
 )
 
 
-# TODO: Instead of breaking out the Grid and Cells into their own different objects
-# I should make a new Solver Class. This will handle all of the computation
-# I can make multiple solvers (SteadyStateSolver, TransientSolver)
-# Importantly I should remove the task of computing cell temp from each cell and just compute it in the solver class
-# The cells should just hold their individual data, Temp, Type, Visual?
-
-
 class Grid:
     def __init__(self, world_specs):
 
@@ -24,11 +17,6 @@ class Grid:
         self.dimensions = [world_specs.dx, world_specs.dy, world_specs.dz]
         self.max_T = 0
         self.min_T = 0
-        self.convergence_threshold = world_specs.convergence_threshold
-        self.is_converged = False
-        self.is_transient = world_specs.is_transient
-        self.step_complete = False
-        self.dt = world_specs.dt
 
         self.grid = [
             [
@@ -38,40 +26,13 @@ class Grid:
             for _ in range(self.column)
         ]
         self.grid_visual = [
-            [self.grid[column][row].visual for column in range(self.column)]
-            for row in range(self.row)
+            ["\033[48;5;16m  \033[0m" for _ in range(self.column)]
+            for _ in range(self.row)
         ]
 
         # Clear Screen
         print("\033[2J")
 
-    # NOTE: This would get removed in my current structure
-    def update_grid(self, dt=None):
-        # Update Each Cell
-        diff_sum = 0.0
-
-        for column in range(1, self.column - 1):
-            for row in range(1, self.row - 1):
-                current = self.grid[column][row]
-                T_p = current.temperature
-                left = self.grid[column - 1][row]
-                right = self.grid[column + 1][row]
-                up = self.grid[column][row - 1]
-                down = self.grid[column][row + 1]
-
-                current.update(left, right, up, down, dt)
-                diff_sum += abs(T_p - current.temperature)
-
-        if self.is_transient and diff_sum <= self.convergence_threshold:
-            self.step_complete = True
-            for column in range(1, self.column - 1):
-                for row in range(1, self.row - 1):
-                    self.grid[column][row].temp_p = self.grid[column][row].temperature
-
-        if diff_sum <= self.convergence_threshold:
-            self.is_converged = True
-
-    # NOTE: This and down would remain in my poposed structure
     def draw_grid(self, other_print=None):
 
         # generate grid_visual
@@ -95,7 +56,9 @@ class Grid:
                     1 <= probe.column < self.column - 1
                     and 1 <= probe.row < self.row - 1
                 ):
-                    self.grid_visual[probe.row][probe.column] = probe.visual
+                    self.grid_visual[probe.row][probe.column] = (
+                        "\033[48;5;160m" + probe.visual + "\033[0m"
+                    )
             for probe in self.probes:
                 probe_print = (
                     probe_print
@@ -183,5 +146,5 @@ class Grid:
                     self.dimensions,
                     q_dot,
                     is_isothermal,
-                    self.is_transient,
+                    # self.is_transient,
                 )

@@ -2,14 +2,12 @@ from materials import air, aluminum
 from sim_core import Grid, GridSpec, Probe
 
 
-def setup() -> None:
+def setup():
     ROWS = 50
     COLUMNS = 50
     probes = []
     world_data = GridSpec(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(world_data)
-
-    # Create Probes
 
     # ==============================================================================
     #                           Add Cells
