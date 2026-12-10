@@ -23,6 +23,7 @@ class Material:
 class GridSpec:
     rows: int
     columns: int
+    probes: list[Probe] | None = None
     is_transient: bool = False
     dx: float = 1
     dy: float = 1

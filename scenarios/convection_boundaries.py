@@ -5,11 +5,11 @@ from sim_core import Grid, GridSpec, Probe
 def setup() -> None:
     ROWS = 50
     COLUMNS = 50
-    world_data = GridSpec(rows=ROWS, columns=COLUMNS)
+    probes = []
+    world_data = GridSpec(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(world_data)
 
     # Create Probes
-    probes = []
 
     # ==============================================================================
     #                           Add Cells
@@ -22,4 +22,4 @@ def setup() -> None:
     grid.add_cell(ROWS, 1, ROWS, COLUMNS, 100.0, air, is_isothermal=True)  # Up wall
     grid.add_cell(1, 1, 1, COLUMNS, 0.0, air, is_isothermal=True)  # Down wall
 
-    return grid, probes
+    return grid

@@ -4,13 +4,13 @@ from pathlib import Path
 import time
 
 
-def run_steady_state(grid, probes):
+def run_steady_state(grid, solver):
     DRAW_INTERVAL = 1 / 30
     start_time = time.perf_counter()
     last_draw = start_time
     try:
         while grid.is_converged == False:
-            grid.update_grid()
+            solver.update_temps(grid)
 
             now = time.perf_counter()
             if now - last_draw >= DRAW_INTERVAL:
@@ -18,7 +18,6 @@ def run_steady_state(grid, probes):
                     [
                         f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
                     ],
-                    probes,
                 )
                 last_draw = now
 
@@ -28,13 +27,12 @@ def run_steady_state(grid, probes):
                 f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
                 f"Converged! ({(final_time):.3f}s run time)",
             ],
-            probes,
         )
     except KeyboardInterrupt:
         print("\nStopped")
 
 
-def run_transient(grid, probes):
+def run_transient(grid, solver):
 
     dt = grid.dt
     while True:  # grid.is_converged == False:
@@ -46,7 +44,6 @@ def run_transient(grid, probes):
             [
                 f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
             ],
-            probes,
         )
 
 
@@ -76,15 +73,15 @@ def main() -> None:
 
         sys.exit(1)
     if hasattr(module, "setup"):
-        grid, probes = module.setup()
+        grid, solver = module.setup()
     else:
         raise AttributeError(
             f"Scenario '{scenario_name}' must define a setup() function"
         )
     if grid.is_transient:
-        run_transient(grid, probes)
+        run_transient(grid, solver)
     else:
-        run_steady_state(grid, probes)
+        run_steady_state(grid, solver)
 
 
 if __name__ == "__main__":

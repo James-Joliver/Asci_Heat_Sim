@@ -41,6 +41,7 @@ class Cell:
         # if self.is_transient:
         #     self.F = (material.density * material.heat_capacity * volume) / dt
 
+    # NOTE: This and down would get removed in my proposed structure
     def update(self, left, right, up, down, dt=None):
         # TODO: Incorperate harmonic average of thermal conductivies when on conductivity boundary
         if self.is_isothermal == True:

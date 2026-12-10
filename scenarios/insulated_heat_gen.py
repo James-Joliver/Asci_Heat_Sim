@@ -1,16 +1,15 @@
 from materials import aluminum, insulator, steel
-from sim_core import Grid, GridSpec, Probe
+from sim_core import Grid, GridSpec, Probe, SteadyStateSolver
 
 
-def setup() -> None:
+def setup():
     ROWS = 50
     COLUMNS = 50
-    world_data = GridSpec(rows=ROWS, columns=COLUMNS)
+    probes = [Probe("Probe_1", 25, 25, "11")]
+    world_data = GridSpec(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(world_data)
 
-    # Create Probes
-    probes = [Probe("Probe_1", 25, 25, "11")]
-
+    solver = SteadyStateSolver(world_data)
     # ==============================================================================
     #                           Add Cells
     # ==============================================================================
@@ -26,4 +25,4 @@ def setup() -> None:
     grid.add_cell(1, 1, ROWS, 1, 0.0, aluminum, is_isothermal=True)  # L Wall
     grid.add_cell(ROWS, 1, ROWS, COLUMNS, 0.0, aluminum, is_isothermal=True)  # Up wall
     grid.add_cell(1, 1, 1, COLUMNS, 100.0, aluminum, is_isothermal=True)  # Down wall
-    return grid, probes
+    return grid, solver
