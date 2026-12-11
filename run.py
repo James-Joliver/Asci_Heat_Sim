@@ -10,6 +10,8 @@ def run_steady_state(grid, solver):
     DRAW_INTERVAL = 1 / 30
     start_time = time.perf_counter()
     last_draw = start_time
+    # Give each cell appropriate conductance
+    solver.conductance_calc(grid)
     try:
         while solver.is_converged == False:
             solver.update_temps(grid)
@@ -35,18 +37,21 @@ def run_steady_state(grid, solver):
 
 
 def run_transient(grid, solver):
-
-    dt = grid.dt
+    solver.conductance_calc(grid)
+    time = solver.dt
     while True:  # grid.is_converged == False:
-        while grid.step_complete == False:
-            grid.update_grid(dt)
-        dt += grid.dt
-        grid.step_complete = False
+        while solver.step_complete == False:
+            solver.update_grid(grid, time)
+
         grid.draw_grid(
             [
                 f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
+                f"real time: {time:.2f}s",
             ],
         )
+
+        time += solver.dt
+        solver.step_complete = False
 
 
 def list_scenarios():
@@ -89,4 +94,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nProgram Ended")
