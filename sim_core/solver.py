@@ -84,6 +84,7 @@ class TransientSolver(Solver):
         super().__init__(convergence_threshold, cell_dimensions)
         self.dt = dt
         self.step_complete = False
+        self.frame_temp_p = 0
 
     def update_grid(self, grid, dt):
         # Update Each Cell
@@ -125,6 +126,12 @@ class TransientSolver(Solver):
 
         if diff_sum <= self.convergence_threshold:
             self.step_complete = True
+            frame_temp = 0
             for column in range(1, grid.column - 1):
                 for row in range(1, grid.row - 1):
+                    frame_temp += grid.grid[column][row].temperature
                     grid.grid[column][row].temp_p = grid.grid[column][row].temperature
+            if abs(frame_temp - self.frame_temp_p) <= self.convergence_threshold:
+                self.is_converged = True
+            else:
+                self.frame_temp_p = frame_temp

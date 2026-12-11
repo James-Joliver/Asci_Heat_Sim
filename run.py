@@ -38,20 +38,30 @@ def run_steady_state(grid, solver):
 
 def run_transient(grid, solver):
     solver.conductance_calc(grid)
-    time = solver.dt
-    while True:  # grid.is_converged == False:
+    real_time = solver.dt
+    start_time = time.perf_counter()
+    while solver.is_converged == False:
         while solver.step_complete == False:
-            solver.update_grid(grid, time)
+            solver.update_grid(grid, real_time)
 
         grid.draw_grid(
             [
                 f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
-                f"real time: {time:.2f}s",
+                f"real time: {real_time:.2f}s",
             ],
         )
 
-        time += solver.dt
+        real_time += solver.dt
         solver.step_complete = False
+
+    final_time = time.perf_counter() - start_time
+    grid.draw_grid(
+        [
+            f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
+            f"real time: {real_time:.2f}s",
+            f"Converged! ({(final_time):.3f}s calculation time)",
+        ],
+    )
 
 
 def list_scenarios():

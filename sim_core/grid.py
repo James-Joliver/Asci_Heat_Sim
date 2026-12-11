@@ -30,24 +30,29 @@ class Grid:
             for _ in range(self.row)
         ]
 
+        self.mini_grid_visual = [
+            ["\033[48;5;16m \033[0m" for _ in range(self.column)]
+            for _ in range(int(self.row / 2) + 1)
+        ]
+
         # Clear Screen
         print("\033[2J")
 
     def draw_grid(self, other_print=None):
 
         # generate grid_visual
-        for column in range(1, self.column - 1):
-            for row in range(1, self.row - 1):
-                self.max_T = max(self.grid[column][row].temperature, self.max_T)
-                self.min_T = min(self.grid[column][row].temperature, self.min_T)
-
-        step = (self.max_T - self.min_T) / 10
-
-        for column in range(1, self.column - 1):
-            for row in range(1, self.row - 1):
-                color = self._choose_visual(self.grid[column][row].temperature, step)
-                self.grid_visual[row][column] = f"\033[48;5;{color}m  \033[0m"
-
+        # for column in range(1, self.column - 1):
+        #     for row in range(1, self.row - 1):
+        #         self.max_T = max(self.grid[column][row].temperature, self.max_T)
+        #         self.min_T = min(self.grid[column][row].temperature, self.min_T)
+        #
+        # step = (self.max_T - self.min_T) / 10
+        #
+        # for column in range(1, self.column - 1):
+        #     for row in range(1, self.row - 1):
+        #         color = self._choose_visual(self.grid[column][row].temperature, step)
+        #         self.grid_visual[row][column] = f"\033[48;5;{color}m  \033[0m"
+        #
         # Place Probes
         probe_print = ""
         if self.probes:
@@ -75,14 +80,80 @@ class Grid:
             for string in other_print:
                 other_print_full = other_print_full + "\n" + string
 
+        # Standard Print
+        # output = (
+        #     "\033[H"
+        #     + "\n".join("".join(row) for row in self.grid_visual)
+        #     + probe_print
+        #     + other_print_full
+        # )
+        for column in range(1, self.column - 1):
+            for row in range(1, self.row - 1):
+                self.max_T = max(self.grid[column][row].temperature, self.max_T)
+                self.min_T = min(self.grid[column][row].temperature, self.min_T)
+
+        step = (self.max_T - self.min_T) / 10
+
+        self._build_mini_visual(step)
+        probe_print = self._place_mini_probes(step)
+
+        # Mini Print
         output = (
             "\033[H"
-            + "\n".join("".join(row) for row in self.grid_visual)
+            + "\n".join("".join(row) for row in self.mini_grid_visual)
             + probe_print
             + other_print_full
         )
 
         print(output, end="")
+
+    def _place_mini_probes(self, step):
+        probe_print = ""
+        if self.probes:
+            for probe in self.probes:
+                if (
+                    1 <= probe.column < self.column - 1
+                    and 1 <= probe.row < self.row - 1
+                ):
+                    # If the row is odd it is a bottom cell, if it is even it is a top cell
+                    if probe.row % 2 == 0:
+                        bottom_color = self._choose_visual(
+                            self.grid[probe.column][probe.row].temperature, step
+                        )
+                        self.mini_grid_visual[int(probe.row / 2) + 1][probe.column] = (
+                            f"\033[38;5;{160};48;5;{bottom_color}m▀\033[0m"
+                        )
+                    else:
+                        top_color = self._choose_visual(
+                            self.grid[probe.column][probe.row].temperature, step
+                        )
+                        self.mini_grid_visual[int(probe.row / 2) + 1][probe.column] = (
+                            f"\033[38;5;{top_color};48;5;{160}m▀\033[0m"
+                        )
+            for probe in self.probes:
+                probe_print = (
+                    probe_print
+                    + "\n"
+                    + f"{probe.name} at Row {probe.row} Column {probe.column} temperature: {self.grid[probe.column][probe.row].temperature:.3f}"
+                )
+        return probe_print
+
+    def _build_mini_visual(self, step):
+
+        # generate grid_visual
+
+        for column in range(1, self.column - 1):
+            for row in range(1, self.row - 1, 2):
+                top_color = self._choose_visual(
+                    self.grid[column][row].temperature, step
+                )
+                bottom_color = self._choose_visual(
+                    self.grid[column][row + 1].temperature, step
+                )
+                self.mini_grid_visual[int(row / 2) + 1][column] = (
+                    f"\033[38;5;{top_color};48;5;{bottom_color}m▀\033[0m"
+                )
+        return step
 
     def _choose_visual(self, temp, step):
 
