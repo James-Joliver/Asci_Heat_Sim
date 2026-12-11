@@ -17,6 +17,7 @@ class Grid:
         self.dimensions = [world_specs.dx, world_specs.dy, world_specs.dz]
         self.max_T = 0
         self.min_T = 0
+        self.is_mini = world_specs.is_mini
 
         self.grid = [
             [
@@ -54,31 +55,24 @@ class Grid:
         #         self.grid_visual[row][column] = f"\033[48;5;{color}m  \033[0m"
         #
         # Place Probes
-        probe_print = ""
-        if self.probes:
-            for probe in self.probes:
-                if (
-                    1 <= probe.column < self.column - 1
-                    and 1 <= probe.row < self.row - 1
-                ):
-                    self.grid_visual[probe.row][probe.column] = (
-                        "\033[48;5;160m" + probe.visual + "\033[0m"
-                    )
-            for probe in self.probes:
-                probe_print = (
-                    probe_print
-                    + "\n"
-                    + f"{probe.name} at Row {probe.row} Column {probe.column} temperature: {self.grid[probe.column][probe.row].temperature:.3f}"
-                )
-
-                # "██"
-
-        other_print_full = ""
-
-        # Draw Frame
-        if other_print:
-            for string in other_print:
-                other_print_full = other_print_full + "\n" + string
+        # probe_print = ""
+        # if self.probes:
+        #     for probe in self.probes:
+        #         if (
+        #             1 <= probe.column < self.column - 1
+        #             and 1 <= probe.row < self.row - 1
+        #         ):
+        #             self.grid_visual[probe.row][probe.column] = (
+        #                 "\033[48;5;160m" + probe.visual + "\033[0m"
+        #             )
+        #     for probe in self.probes:
+        #         probe_print = (
+        #             probe_print
+        #             + "\n"
+        #             + f"{probe.name} at Row {probe.row} Column {probe.column} temperature: {self.grid[probe.column][probe.row].temperature:.3f}"
+        #         )
+        #
+        #         # "██"
 
         # Standard Print
         # output = (
@@ -96,6 +90,12 @@ class Grid:
 
         self._build_mini_visual(step)
         probe_print = self._place_mini_probes(step)
+
+        # Draw Frame
+        other_print_full = ""
+        if other_print:
+            for string in other_print:
+                other_print_full = other_print_full + "\n" + string
 
         # Mini Print
         output = (
@@ -153,7 +153,6 @@ class Grid:
                 self.mini_grid_visual[int(row / 2) + 1][column] = (
                     f"\033[38;5;{top_color};48;5;{bottom_color}m▀\033[0m"
                 )
-        return step
 
     def _choose_visual(self, temp, step):
 
