@@ -32,7 +32,7 @@ class Grid:
 
         self.mini_grid_visual = [
             ["\033[48;5;16m \033[0m" for _ in range(self.column)]
-            for _ in range(int(self.row / 2) + 1)
+            for _ in range(int(self.row / 2 + 0.5) + 1)
         ]
 
         # Clear Screen

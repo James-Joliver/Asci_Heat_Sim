@@ -59,10 +59,10 @@ class SteadyStateSolver(Solver):
 
                 # Update Temperature according to steady state equation
                 conduct_temp_mult = (
-                    current.right_G * left_temp
-                    + current.left_G * right_temp
-                    + current.down_G * up_temp
-                    + current.up_G * down_temp
+                    current.left_G * left_temp
+                    + current.right_G * right_temp
+                    + current.up_G * up_temp
+                    + current.down_G * down_temp
                 )
 
                 conductivities_sum = (
@@ -104,10 +104,10 @@ class TransientSolver(Solver):
                 down_temp = grid.grid[column][row + 1].temperature
 
                 conduct_temp_mult = (
-                    current.right_G * left_temp
-                    + current.left_G * right_temp
-                    + current.down_G * up_temp
-                    + current.up_G * down_temp
+                    current.left_G * left_temp
+                    + current.right_G * right_temp
+                    + current.up_G * up_temp
+                    + current.down_G * down_temp
                 )
 
                 conductivities_sum = (
