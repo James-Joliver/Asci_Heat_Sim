@@ -1,15 +1,17 @@
 from .cell import Cell
+
 from .models import Material
 
 
-insulator_material = Material(
+perfect_insulator = Material(
     name="Perfect Insulator",
-    thermal_conductivity=0.0,
+    thermal_conductivity=0.0000001,
 )
 
 
 class Grid:
     def __init__(self, world_specs):
+        """Initialize Grid Object"""
 
         self.probes = world_specs.probes
         self.row = world_specs.rows + 2
@@ -17,18 +19,15 @@ class Grid:
         self.dimensions = [world_specs.dx, world_specs.dy, world_specs.dz]
         self.max_T = 0
         self.min_T = 0
-        self.is_mini = world_specs.is_mini
+        self.color_gradient = world_specs.color_gradient
 
+        # Fill grid with empty insulator cells
         self.grid = [
             [
-                Cell(0.0, insulator_material, dimensions=self.dimensions)
+                Cell(0.0, perfect_insulator, dimensions=self.dimensions)
                 for _ in range(self.row)
             ]
             for _ in range(self.column)
-        ]
-        self.grid_visual = [
-            ["\033[48;5;16m  \033[0m" for _ in range(self.column)]
-            for _ in range(self.row)
         ]
 
         self.mini_grid_visual = [
@@ -39,65 +38,27 @@ class Grid:
         # Clear Screen
         print("\033[2J")
 
-    def draw_grid(self, other_print=None):
+    def draw_grid(self, other_print: None):
+        """Generate print for frame"""
 
-        # generate grid_visual
-        # for column in range(1, self.column - 1):
-        #     for row in range(1, self.row - 1):
-        #         self.max_T = max(self.grid[column][row].temperature, self.max_T)
-        #         self.min_T = min(self.grid[column][row].temperature, self.min_T)
-        #
-        # step = (self.max_T - self.min_T) / 10
-        #
-        # for column in range(1, self.column - 1):
-        #     for row in range(1, self.row - 1):
-        #         color = self._choose_visual(self.grid[column][row].temperature, step)
-        #         self.grid_visual[row][column] = f"\033[48;5;{color}m  \033[0m"
-        #
-        # Place Probes
-        # probe_print = ""
-        # if self.probes:
-        #     for probe in self.probes:
-        #         if (
-        #             1 <= probe.column < self.column - 1
-        #             and 1 <= probe.row < self.row - 1
-        #         ):
-        #             self.grid_visual[probe.row][probe.column] = (
-        #                 "\033[48;5;160m" + probe.visual + "\033[0m"
-        #             )
-        #     for probe in self.probes:
-        #         probe_print = (
-        #             probe_print
-        #             + "\n"
-        #             + f"{probe.name} at Row {probe.row} Column {probe.column} temperature: {self.grid[probe.column][probe.row].temperature:.3f}"
-        #         )
-        #
-        #         # "██"
-
-        # Standard Print
-        # output = (
-        #     "\033[H"
-        #     + "\n".join("".join(row) for row in self.grid_visual)
-        #     + probe_print
-        #     + other_print_full
-        # )
+        # Find Maximum and Minimum temp across grid
         for column in range(1, self.column - 1):
             for row in range(1, self.row - 1):
                 self.max_T = max(self.grid[column][row].temperature, self.max_T)
                 self.min_T = min(self.grid[column][row].temperature, self.min_T)
 
-        step = (self.max_T - self.min_T) / 10
+        step = (self.max_T - self.min_T) / len(self.color_gradient)
 
+        # Draw Frame
         self._build_mini_visual(step)
         probe_print = self._place_mini_probes(step)
 
-        # Draw Frame
         other_print_full = ""
         if other_print:
             for string in other_print:
                 other_print_full = other_print_full + "\n" + string
 
-        # Mini Print
+        # Print
         output = (
             "\033[H"
             + "\n".join("".join(row) for row in self.mini_grid_visual)
@@ -107,8 +68,10 @@ class Grid:
 
         print(output, end="")
 
-    def _place_mini_probes(self, step):
+    def _place_mini_probes(self, step: float):
+        """If probes exist place them on grid and generate temperature read text"""
         probe_print = ""
+        probe_color = 21
         if self.probes:
             for probe in self.probes:
                 if (
@@ -121,15 +84,16 @@ class Grid:
                             self.grid[probe.column][probe.row].temperature, step
                         )
                         self.mini_grid_visual[int(probe.row / 2) + 1][probe.column] = (
-                            f"\033[38;5;{160};48;5;{bottom_color}m▀\033[0m"
+                            f"\033[38;5;{probe_color};48;5;{bottom_color}m▀\033[0m"
                         )
                     else:
                         top_color = self._choose_visual(
                             self.grid[probe.column][probe.row].temperature, step
                         )
                         self.mini_grid_visual[int(probe.row / 2) + 1][probe.column] = (
-                            f"\033[38;5;{top_color};48;5;{160}m▀\033[0m"
+                            f"\033[38;5;{top_color};48;5;{probe_color}m▀\033[0m"
                         )
+            # Probe temp read text
             for probe in self.probes:
                 probe_print = (
                     probe_print
@@ -139,8 +103,7 @@ class Grid:
         return probe_print
 
     def _build_mini_visual(self, step):
-
-        # generate grid_visual
+        """Grid visual with half cell coloring"""
 
         for column in range(1, self.column - 1):
             for row in range(1, self.row - 1, 2):
@@ -154,47 +117,15 @@ class Grid:
                     f"\033[38;5;{top_color};48;5;{bottom_color}m▀\033[0m"
                 )
 
-    def _choose_visual(self, temp, step):
+    def _choose_visual(self, temp: float, step: float) -> int:
+        """Select color based on cell temperature"""
 
-        # TODO: Move this elsewhere so it only gets made one time
-        # Pass it to __init__ so you can choose different gradients
-        thermal_color_dict = {
-            1: 17,
-            2: 53,
-            3: 89,
-            4: 125,
-            5: 166,
-            6: 202,
-            7: 208,
-            8: 214,
-            9: 220,
-            10: 226,
-            11: 229,
-        }
-        if step <= 0.05:
-            return thermal_color_dict[1]
-        if temp <= self.min_T + step:
-            return thermal_color_dict[2]
-        elif temp > self.min_T + step and temp <= self.min_T + step * 2:
-            return thermal_color_dict[3]
-        elif temp > self.min_T + step * 2 and temp <= self.min_T + step * 3:
-            return thermal_color_dict[4]
-        elif temp > self.min_T + step * 3 and temp <= self.min_T + step * 4:
-            return thermal_color_dict[5]
-        elif temp > self.min_T + step * 4 and temp <= self.min_T + step * 5:
-            return thermal_color_dict[6]
-        elif temp > self.min_T + step * 5 and temp <= self.min_T + step * 6:
-            return thermal_color_dict[7]
-        elif temp > self.min_T + step * 6 and temp <= self.min_T + step * 7:
-            return thermal_color_dict[8]
-        elif temp > self.min_T + step * 7 and temp <= self.min_T + step * 8:
-            return thermal_color_dict[9]
-        elif temp > self.min_T + step * 8 and temp <= self.min_T + step * 9:
-            return thermal_color_dict[10]
-        elif temp > self.min_T + step * 9:
-            return thermal_color_dict[11]
+        # Bucket 0 for temp <= min_T + step, bucket 1 for (min_T + step, min_T + 2*step], etc.
+        raw_index = int((temp - self.min_T) / step)
 
-        return 16
+        # Don't pick beyond the palette boarders
+        palette_index = min(max(raw_index, 0), len(self.color_gradient) - 1)
+        return self.color_gradient[palette_index]
 
     def add_cell(
         self,
@@ -207,6 +138,7 @@ class Grid:
         q_dot=0.0,
         is_isothermal=False,
     ):
+        """Add cells to grid as needed"""
 
         for column in range(column1, column2 + 1):
             for row in range(row1, row2 + 1):
@@ -216,5 +148,4 @@ class Grid:
                     self.dimensions,
                     q_dot,
                     is_isothermal,
-                    # self.is_transient,
                 )

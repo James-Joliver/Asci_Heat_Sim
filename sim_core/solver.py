@@ -28,6 +28,9 @@ class Solver:
                 current.right_G = self._calculate_conductance(current, right)
                 current.up_G = self._calculate_conductance(current, up)
                 current.down_G = self._calculate_conductance(current, down)
+                current.total_G = (
+                    current.left_G + current.right_G + current.up_G + current.down_G
+                )
 
     def _calculate_conductance(self, current, other_cell):
         if other_cell.is_convection:
@@ -42,39 +45,38 @@ class Solver:
 
 class SteadyStateSolver(Solver):
     def update_temps(self, grid):
-        # Update Each Cell
+        """Update Each Cell's Temperature"""
         diff_sum = 0.0
 
         for column in range(1, grid.column - 1):
             for row in range(1, grid.row - 1):
-                current = grid.grid[column][row]
+                cells = grid.grid
+                current = cells[column][row]
                 if current.is_isothermal:
                     continue
 
                 current.temp_p = current.temperature
-                left_temp = grid.grid[column - 1][row].temperature
-                right_temp = grid.grid[column + 1][row].temperature
-                up_temp = grid.grid[column][row - 1].temperature
-                down_temp = grid.grid[column][row + 1].temperature
 
-                # Update Temperature according to steady state equation
+                # ∑G_f*T_f
                 conduct_temp_mult = (
-                    current.left_G * left_temp
-                    + current.right_G * right_temp
-                    + current.up_G * up_temp
-                    + current.down_G * down_temp
+                    current.left_G * cells[column - 1][row].temperature
+                    + current.right_G * cells[column + 1][row].temperature
+                    + current.up_G * cells[column][row - 1].temperature
+                    + current.down_G * cells[column][row + 1].temperature
                 )
 
-                conductivities_sum = (
-                    current.right_G + current.left_G + current.down_G + current.up_G
-                )
+                # ∑G_f
+                conductivities_sum = current.total_G
 
+                # Solving for current temperature
                 current.temperature = (
                     conduct_temp_mult + (current.q_dot * self.cell_volume)
                 ) / conductivities_sum
 
+                # Total temperature difference between iterations
                 diff_sum += abs(current.temp_p - current.temperature)
 
+        # Convergence condition
         if diff_sum <= self.convergence_threshold:
             self.is_converged = True
 
@@ -86,44 +88,49 @@ class TransientSolver(Solver):
         self.step_complete = False
         self.frame_temp_p = 0
 
-    def update_grid(self, grid, dt):
+    def update_grid(self, grid):
         # Update Each Cell
         diff_sum = 0.0
+        temp_range = max(100, abs(grid.max_T - grid.min_T))
+        if abs(grid.max_T - grid.min_T) == 0:
+            temp_range = 1
+        else:
+            temp_range = max(100, abs(grid.max_T - grid.min_T))
 
         for column in range(1, grid.column - 1):
             for row in range(1, grid.row - 1):
-                current = grid.grid[column][row]
+                cells = grid.grid
+                current = cells[column][row]
                 if current.is_isothermal:
                     continue
 
                 loop_temp_p = current.temperature
 
-                left_temp = grid.grid[column - 1][row].temperature
-                right_temp = grid.grid[column + 1][row].temperature
-                up_temp = grid.grid[column][row - 1].temperature
-                down_temp = grid.grid[column][row + 1].temperature
-
+                # ∑G_f*T_f
                 conduct_temp_mult = (
-                    current.left_G * left_temp
-                    + current.right_G * right_temp
-                    + current.up_G * up_temp
-                    + current.down_G * down_temp
+                    current.left_G * cells[column - 1][row].temperature
+                    + current.right_G * cells[column + 1][row].temperature
+                    + current.up_G * cells[column][row - 1].temperature
+                    + current.down_G * cells[column][row + 1].temperature
                 )
 
-                conductivities_sum = (
-                    current.right_G + current.left_G + current.down_G + current.up_G
-                )
+                # ∑G_f
+                conductivities_sum = current.total_G
 
-                F = (current.density * current.heat_capacity * self.cell_volume) / dt
+                # \rho * c_p * V / dt
+                F = (
+                    current.density * current.heat_capacity * self.cell_volume
+                ) / self.dt
 
+                # Solving for current temperature
                 current.temperature = (
                     conduct_temp_mult
                     + (current.q_dot * self.cell_volume)
                     + F * current.temp_p
                 ) / (F + conductivities_sum)
+                diff_sum += abs(loop_temp_p - current.temperature) / temp_range
 
-                diff_sum += abs(loop_temp_p - current.temperature)
-
+        # TODO: This needs to be improved
         if diff_sum <= self.convergence_threshold:
             self.step_complete = True
             frame_temp = 0

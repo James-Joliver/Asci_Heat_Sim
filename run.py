@@ -12,46 +12,46 @@ def run_steady_state(grid, solver):
     last_draw = start_time
     # Give each cell appropriate conductance
     solver.conductance_calc(grid)
-    try:
-        while solver.is_converged == False:
-            solver.update_temps(grid)
+    while solver.is_converged == False:
+        # while True:
+        solver.update_temps(grid)
 
-            now = time.perf_counter()
-            if now - last_draw >= DRAW_INTERVAL:
-                grid.draw_grid(
-                    [
-                        f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
-                    ],
-                )
-                last_draw = now
+        now = time.perf_counter()
+        if now - last_draw >= DRAW_INTERVAL:
+            grid.draw_grid(
+                [
+                    f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
+                ],
+            )
+            last_draw = now
 
-        final_time = time.perf_counter() - start_time
-        grid.draw_grid(
-            [
-                f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
-                f"Converged! ({(final_time):.3f}s run time)",
-            ],
-        )
-    except KeyboardInterrupt:
-        print("\nStopped")
+    final_time = time.perf_counter() - start_time
+    grid.draw_grid(
+        [
+            f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
+            f"Converged! ({(final_time):.3f}s run time)",
+        ],
+    )
 
 
 def run_transient(grid, solver):
     solver.conductance_calc(grid)
-    real_time = solver.dt
+    dt = solver.dt
+    real_time = dt
     start_time = time.perf_counter()
     while solver.is_converged == False:
         while solver.step_complete == False:
-            solver.update_grid(grid, real_time)
+            solver.update_grid(grid)
 
         grid.draw_grid(
             [
                 f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
                 f"real time: {real_time:.2f}s",
+                f"length of colors: {len(grid.color_gradient)}",
             ],
         )
 
-        real_time += solver.dt
+        real_time += dt
         solver.step_complete = False
 
     final_time = time.perf_counter() - start_time
@@ -105,6 +105,9 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
+        print("\033[?25l")
         main()
+        print("\033[?25h")
     except KeyboardInterrupt:
         print("\nProgram Ended")
+        print("\033[?25h")

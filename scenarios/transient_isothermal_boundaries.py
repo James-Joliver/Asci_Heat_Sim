@@ -1,4 +1,4 @@
-from materials import aluminum, insulator, steel
+from materials import aluminum, stone_fiber_insulator, steel
 from sim_core import Grid, GridSpec, Probe, TransientSolver
 
 
@@ -12,7 +12,7 @@ def setup():
     world_data = GridSpec(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(world_data)
     solver = TransientSolver(
-        convergence_threshold=0.05, cell_dimensions=[dx, dy, dz], dt=0.01
+        convergence_threshold=0.05, cell_dimensions=[dx, dy, dz], dt=1
     )
 
     # Create Probes
@@ -22,8 +22,10 @@ def setup():
     # ==============================================================================
     grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill Grid
 
-    grid.add_cell(19, 19, ROWS - 19, COLUMNS - 19, 0.0, insulator)  # Steel Center
-    grid.add_cell(20, 20, ROWS - 20, COLUMNS - 20, 0.0, steel, 1)  # Steel Center
+    # grid.add_cell(
+    #     19, 19, ROWS - 19, COLUMNS - 19, 0.0, stone_fiber_insulator
+    # )  # Steel Center
+    # grid.add_cell(20, 20, ROWS - 20, COLUMNS - 20, 0.0, steel, 1)  # Steel Center
     # Diagonal
     grid.add_cell(1, COLUMNS, ROWS, COLUMNS, 10, aluminum, is_isothermal=True)  # R Wall
     grid.add_cell(1, 1, ROWS, 1, 0.0, aluminum, is_isothermal=True)  # L Wall
