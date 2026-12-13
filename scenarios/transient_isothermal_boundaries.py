@@ -12,7 +12,10 @@ def setup():
     world_data = GridSpec(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(world_data)
     solver = TransientSolver(
-        convergence_threshold=0.05, cell_dimensions=[dx, dy, dz], dt=1
+        convergence_threshold=1e-6,
+        steady_state_threshold=5e-6,
+        cell_dimensions=[dx, dy, dz],
+        dt=1,
     )
 
     # Create Probes

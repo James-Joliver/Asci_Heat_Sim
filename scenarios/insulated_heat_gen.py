@@ -25,7 +25,7 @@ def setup():
     )
 
     grid = Grid(world_data)
-    solver = SteadyStateSolver(convergence_threshold=0.05, cell_dimensions=[dx, dy, dz])
+    solver = SteadyStateSolver(convergence_threshold=1e-6, cell_dimensions=[dx, dy, dz])
 
     # ==============================================================================
     #                           Add Cells

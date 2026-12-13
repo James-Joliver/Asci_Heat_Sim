@@ -7,15 +7,16 @@ from sim_core import SteadyStateSolver, TransientSolver
 
 # TODO: perhaps turn this into a class of sime kind. I don't love the structure that I have going on here.
 def run_steady_state(grid, solver):
+    """Run the steady state condition"""
+    # Print 30 frames a second
     DRAW_INTERVAL = 1 / 30
     start_time = time.perf_counter()
     last_draw = start_time
+
     # Give each cell appropriate conductance
     solver.conductance_calc(grid)
     while solver.is_converged == False:
-        # while True:
         solver.update_temps(grid)
-
         now = time.perf_counter()
         if now - last_draw >= DRAW_INTERVAL:
             grid.draw_grid(
@@ -25,6 +26,7 @@ def run_steady_state(grid, solver):
             )
             last_draw = now
 
+    # Run when converged
     final_time = time.perf_counter() - start_time
     grid.draw_grid(
         [
@@ -43,6 +45,7 @@ def run_transient(grid, solver):
         while solver.step_complete == False:
             solver.update_grid(grid)
 
+        # Run when converged
         grid.draw_grid(
             [
                 f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
@@ -54,6 +57,7 @@ def run_transient(grid, solver):
         real_time += dt
         solver.step_complete = False
 
+    # Run when steady_state
     final_time = time.perf_counter() - start_time
     grid.draw_grid(
         [
@@ -65,6 +69,7 @@ def run_transient(grid, solver):
 
 
 def list_scenarios():
+    """Function to list all scenario files in the scenarios dir"""
     scenarios_dir = Path(__file__).resolve().parent / "scenarios"
     names = sorted(
         p.stem for p in scenarios_dir.glob("*.py") if not p.name.startswith("_")
@@ -105,6 +110,7 @@ def main() -> None:
 
 if __name__ == "__main__":
     try:
+        # prints to remove and return cursor
         print("\033[?25l")
         main()
         print("\033[?25h")

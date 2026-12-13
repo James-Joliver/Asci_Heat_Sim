@@ -12,6 +12,10 @@ class Solver:
 
         self.cell_volume = self.dx * self.dy * self.dz
 
+        self.max_T = 0
+        self.min_T = 0
+        self.max_temp_diff = 0
+
     def conductance_calc(self, grid):
         """function to give each cell its directional conductances"""
 
@@ -31,6 +35,8 @@ class Solver:
                 current.total_G = (
                     current.left_G + current.right_G + current.up_G + current.down_G
                 )
+                self.max_T = max(self.max_T, current.temperature)
+                self.min_T = min(self.min_T, current.temperature)
 
     def _calculate_conductance(self, current, other_cell):
         if other_cell.is_convection:
@@ -46,7 +52,9 @@ class Solver:
 class SteadyStateSolver(Solver):
     def update_temps(self, grid):
         """Update Each Cell's Temperature"""
-        diff_sum = 0.0
+        max_T = float("-inf")
+        min_T = float("inf")
+        max_temp_diff = 0.0
 
         for column in range(1, grid.column - 1):
             for row in range(1, grid.row - 1):
@@ -73,33 +81,42 @@ class SteadyStateSolver(Solver):
                     conduct_temp_mult + (current.q_dot * self.cell_volume)
                 ) / conductivities_sum
 
-                # Total temperature difference between iterations
-                diff_sum += abs(current.temp_p - current.temperature)
+                max_temp_diff = max(
+                    max_temp_diff, abs(current.temperature - current.temp_p)
+                )
+                max_T = max(max_T, current.temperature)
+                min_T = min(min_T, current.temperature)
 
-        # Convergence condition
-        if diff_sum <= self.convergence_threshold:
-            self.is_converged = True
+        temp_span = max_T - min_T
+        if temp_span <= 1e-10:
+            # Uniform temperature field
+            self.is_converged = max_temp_diff <= self.convergence_threshold
+        else:
+            norm_max_temp_diff = max_temp_diff / temp_span
+            self.is_converged = norm_max_temp_diff <= self.convergence_threshold
 
 
 class TransientSolver(Solver):
-    def __init__(self, convergence_threshold, cell_dimensions, dt):
+    def __init__(
+        self, convergence_threshold, steady_state_threshold, cell_dimensions, dt
+    ):
         super().__init__(convergence_threshold, cell_dimensions)
         self.dt = dt
+        self.steady_state_threshold = steady_state_threshold
         self.step_complete = False
         self.frame_temp_p = 0
 
     def update_grid(self, grid):
         # Update Each Cell
-        diff_sum = 0.0
-        temp_range = max(100, abs(grid.max_T - grid.min_T))
-        if abs(grid.max_T - grid.min_T) == 0:
-            temp_range = 1
-        else:
-            temp_range = max(100, abs(grid.max_T - grid.min_T))
+        # diff_sum = 0.0
+        # temp_range = max(100, abs(self.max_T - self.min_T))
+        max_temp_diff = 0.0
+        max_T = float("-inf")
+        min_T = float("inf")
+        cells = grid.grid
 
         for column in range(1, grid.column - 1):
             for row in range(1, grid.row - 1):
-                cells = grid.grid
                 current = cells[column][row]
                 if current.is_isothermal:
                     continue
@@ -128,17 +145,30 @@ class TransientSolver(Solver):
                     + (current.q_dot * self.cell_volume)
                     + F * current.temp_p
                 ) / (F + conductivities_sum)
-                diff_sum += abs(loop_temp_p - current.temperature) / temp_range
 
-        # TODO: This needs to be improved
-        if diff_sum <= self.convergence_threshold:
+                max_temp_diff = max(
+                    max_temp_diff, abs(current.temperature - loop_temp_p)
+                )
+                max_T = max(max_T, current.temperature)
+                min_T = min(min_T, current.temperature)
+
+        temp_span = max_T - min_T
+        temp_span = temp_span if temp_span > 1e-10 else 1.0
+
+        if (max_temp_diff / temp_span) <= self.convergence_threshold:
             self.step_complete = True
-            frame_temp = 0
+            max_frame_diff = 0.0
             for column in range(1, grid.column - 1):
                 for row in range(1, grid.row - 1):
-                    frame_temp += grid.grid[column][row].temperature
-                    grid.grid[column][row].temp_p = grid.grid[column][row].temperature
-            if abs(frame_temp - self.frame_temp_p) <= self.convergence_threshold:
+                    current = cells[column][row]
+                    max_frame_diff = max(
+                        max_frame_diff, abs(current.temperature - current.temp_p)
+                    )
+            if (max_frame_diff / self.dt) / temp_span <= self.steady_state_threshold:
                 self.is_converged = True
             else:
-                self.frame_temp_p = frame_temp
+                for column in range(1, grid.column - 1):
+                    for row in range(1, grid.row - 1):
+                        current = cells[column][row]
+                        if not current.is_isothermal:
+                            current.temp_p = current.temperature
