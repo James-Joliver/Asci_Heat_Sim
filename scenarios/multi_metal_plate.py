@@ -1,5 +1,15 @@
-from materials import aluminum, steel
+from materials import aluminum, stone_fiber_insulator
 from sim_core import Grid, GridData, Probe, SteadyStateSolver
+
+"""
+This calculates the steady state temperature distribution of a 1mx1m flat aluminum plate 
+with the following conditions:
+- Top Boundary: Isothermal 100K
+- Right Boundary: Isothermal 100K
+- Left Boundary: Isothermal 0K
+- Bottom Boundary: Isothermal 0K
+- In the center of the plate there is a block of insulation
+"""
 
 
 def setup():
@@ -20,7 +30,9 @@ def setup():
     #                           Add Cells
     # ==============================================================================
     grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill Grid
-    grid.add_cell(15, 15, ROWS - 15, COLUMNS - 15, 0.0, steel)  # Steel Center
+    grid.add_cell(
+        15, 15, ROWS - 15, COLUMNS - 15, 0.0, stone_fiber_insulator
+    )  # Steel Center
 
     # Diagonal
     grid.add_cell(

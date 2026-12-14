@@ -16,17 +16,13 @@ class Grid:
         self.probes = grid_data.probes
         self.row = grid_data.rows + 2
         self.column = grid_data.columns + 2
-        self.dimensions = [grid_data.dx, grid_data.dy, grid_data.dz]
         self.max_T = 0
         self.min_T = 0
         self.color_gradient = grid_data.color_gradient
 
         # Fill grid with empty insulator cells
         self.grid = [
-            [
-                Cell(0.0, perfect_insulator, dimensions=self.dimensions)
-                for _ in range(self.row)
-            ]
+            [Cell(0.0, perfect_insulator) for _ in range(self.row)]
             for _ in range(self.column)
         ]
 
@@ -147,7 +143,6 @@ class Grid:
                 self.grid[column][row] = Cell(
                     T_0,
                     material,
-                    self.dimensions,
                     q_dot,
                     is_isothermal,
                 )

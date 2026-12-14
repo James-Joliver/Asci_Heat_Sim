@@ -41,7 +41,9 @@ class Solver:
 
     def _calculate_conductance(self, current, other_cell):
         """calculate the conductance for a cell"""
-        if other_cell.is_convection:
+        if current.is_convection:
+            return 0
+        elif other_cell.is_convection:
             conductance = other_cell.conv_coef * self.dy * self.dz
         else:
             k1 = current.thermal_conductivity

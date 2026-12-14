@@ -3,7 +3,6 @@ class Cell:
         self,
         T_0,
         material,
-        dimensions,
         q_dot=0.0,
         is_isothermal=False,
     ):
@@ -27,3 +26,4 @@ class Cell:
         self.name = material.name
         self.is_isothermal = is_isothermal
         self.is_convection = material.is_convection
+        self.conv_coef = material.convection_coef

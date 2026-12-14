@@ -1,9 +1,19 @@
-from materials import aluminum, stone_fiber_insulator, steel
-
-# from sim_core import Grid, GridSpec, Probe, SteadyStateSolver, ColorScheme
+from materials import aluminum, stone_fiber_insulator
 from sim_core.grid import Grid
 from sim_core.models import GridData, Probe, ColorScheme
 from sim_core.solver import SteadyStateSolver
+
+"""
+This calculates the steady state temperature distribution of a 1mx1m flat aluminum plate 
+with the following conitions:
+- All outer boundaries: perfect insulators
+- In the center there is a 0.24m insulation box 
+- Inside of this box there is more aluminum that generates 10W/m^3 of heat
+
+** Note that if you simulate for long enough, temperature distribution outside of the box
+may not be seen even though it is present. This is simply because the center is so hot that
+the outside is cold relative to it. Pay close attention to the probes in this one **
+"""
 
 
 def setup():
@@ -11,12 +21,16 @@ def setup():
     ROWS = 50
     COLUMNS = 50
 
-    dx = 0.1
-    dy = 0.1
-    dz = 0.1
+    dx = 0.02
+    dy = 0.02
+    dz = 0.02
 
-    probes = [Probe("Probe_1", 15, 10, is_visible=False)]
-    # probes = []
+    probes = [
+        Probe("Center", 24, 25, is_visible=True),
+        Probe("Right Side of Insulator", 24, 32, is_visible=True),
+        Probe("Left Side of Insulator", 24, 18, is_visible=True),
+    ]
+
     grid_data = GridData(
         rows=ROWS,
         columns=COLUMNS,
@@ -30,20 +44,13 @@ def setup():
     # ==============================================================================
     #                           Add Cells
     # ==============================================================================
-    grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill Grid
+    grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill grid with aluminum
 
-    # grid.add_cell(
-    #     19, 19, ROWS - 19, COLUMNS - 19, 0.0, stone_fiber_insulator
-    # )  # Steel Center
-    # grid.add_cell(
-    #     20, 20, ROWS - 20, COLUMNS - 20, 100.0, steel, q_dot=0
-    # )  # Steel Center
-
-    # Diagonal
     grid.add_cell(
-        1, COLUMNS, ROWS, COLUMNS, 100.0, aluminum, is_isothermal=True
-    )  # R Wall
-    grid.add_cell(1, 1, ROWS, 1, 0.0, aluminum, is_isothermal=True)  # L Wall
-    grid.add_cell(ROWS, 1, ROWS, COLUMNS, 0.0, aluminum, is_isothermal=True)  # Up wall
-    grid.add_cell(1, 1, 1, COLUMNS, 100.0, aluminum, is_isothermal=True)  # Down wall
+        19, 19, ROWS - 19, COLUMNS - 19, 0.0, stone_fiber_insulator
+    )  # Insulator
+    grid.add_cell(
+        20, 20, ROWS - 20, COLUMNS - 20, 0.0, aluminum, q_dot=10
+    )  # Aluminum center with heat generation
+
     return grid, solver

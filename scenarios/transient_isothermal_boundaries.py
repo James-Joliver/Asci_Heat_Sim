@@ -1,6 +1,15 @@
 from materials import aluminum, stone_fiber_insulator, steel
 from sim_core import Grid, GridData, Probe, TransientSolver
 
+"""
+This calculates the transient temperature distribution of a 1mx1m flat aluminum plate 
+with the following boundary conditions:
+- Top Boundary: Isothermal 100K
+- Right Boundary: Isothermal 100K
+- Left Boundary: Isothermal 0K
+- Bottom Boundary: Isothermal 0K
+"""
+
 
 def setup():
     ROWS = 50
@@ -27,10 +36,6 @@ def setup():
     # ==============================================================================
     grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill Grid
 
-    # grid.add_cell(
-    #     19, 19, ROWS - 19, COLUMNS - 19, 0.0, stone_fiber_insulator
-    # )  # Steel Center
-    # grid.add_cell(20, 20, ROWS - 20, COLUMNS - 20, 0.0, steel, 1)  # Steel Center
     # Diagonal
     grid.add_cell(1, COLUMNS, ROWS, COLUMNS, 10, aluminum, is_isothermal=True)  # R Wall
     grid.add_cell(1, 1, ROWS, 1, 0.0, aluminum, is_isothermal=True)  # L Wall
