@@ -27,9 +27,8 @@ def setup():
         steady_state_threshold=5e-6,
         cell_dimensions=[dx, dy, dz],
         dt=1,
+        real_end_time=100,
     )
-
-    # Create Probes
 
     # ==============================================================================
     #                           Add Cells

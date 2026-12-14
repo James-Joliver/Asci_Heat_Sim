@@ -27,23 +27,72 @@ The basic structure of a scenario file is as follows:
 
 ```python
 from materials import example_material # list all of the wanted materials
-from sim_core import Grid, GridSpec, Probe
+from sim_core import Grid, GridData, Probe, SteadyStateSolver
 
 def setup() -> None:
  # Initialize Grid
-    ROWS = ___
-    COLUMNS = ___
-    world_data = GridSpec(rows=ROWS, columns=COLUMNS)
-    grid = Grid(world_data)
+ROWS = ___
+COLUMNS = ___
 
-    # Create Probes
-    probes = []
+dx = ___
+dy = ___
+dz = ___
 
-    # Add Cells
-    grid.add_cell(row1, column1, row1, column1, T_0, example_material)
+probes = [Probe("ProbeName", row, column, is_visible),
+          ...]
 
-    return grid, probes
+world_data = GridData(rows=ROWS, columns=COLUMNS, probes)
+grid = Grid(world_data)
+solver = SteadyStateSolver([dx, dy, dz])
+# If transient is desired
+# solver = TransientSolver(
+#         steady_state_threshold=___,
+#         cell_dimensions=[dx, dy, dz],
+#         dt=___,
+#         end_real_time=___ # Optional
+# )
+
+# Add Cells
+grid.add_cell(row1, column1, row1, column1, T_0, example_material)
+
+return grid, solver
 ```
+
+### solver
+
+All Solvers require:
+
+- cell_dimensions
+- convergence_threshold (optional)
+
+The convergence_threshold is initialized to 1e-6, this means that the maximum
+difference between updates of any of the cells normalized by the total
+temperature difference must be less than 1e-6 in order to count as converged.
+
+#### SteadyStateSolver
+
+The steady state condition only requires the basic inputs listed above. This
+will still show movement, but the speed at which the temperature moves has no
+connection to reality.
+
+#### TransientSolver
+
+The transient solver requires the previously mentioned arguments as well as:
+
+- dt
+- steady_state_threshold
+- end_real_time (optional)
+
+dt is the amount of time between frames. For transience to work each frame is
+recalculated until they converge, at which point it can move to the next frame.
+Steady state is recognized when the threshold is met between frames instead of
+between loops.
+
+This case will still run much faster than reality, but it will display the real
+time during the run.
+
+The end_real_time parameter allows a user to stop the simulation at some given
+real time. This is set in seconds.
 
 ### GridSpec
 
@@ -51,18 +100,43 @@ The GridSpec class is defined as:
 
 ```python
 @dataclass
-class GridSpec:
+class GridData:
     rows: int
     columns: int
-    dx: float = 1
-    dy: float = 1
-    dz: float = 1
-    convergence_threshold: float = 0.05
+    probes: list[Probe] | None = None
+    color_gradient: tuple = ColorScheme.magma
 ```
 
-the Grid object must be passed this object during initialization
+#### color_gradient
 
-#### grid.add_cell
+There are multiple defined gradients:
+
+- magma
+- rainbow
+- heat
+- viridis
+- brewer_ylgnbu
+
+Just make sure to import "ColorScheme" in the sim_core import and pull from there.
+
+#### Probes
+
+A probe is defined as follows:
+
+```python
+@dataclass
+class Probe:
+    name: str
+    row: int
+    column: int
+    is_visible: bool
+
+```
+
+To use a probe in the scenario simply initialize one and place it in the probes
+list.
+
+### grid.add_cell
 
 The add_cell method call is fully defined as:
 
@@ -99,27 +173,11 @@ A material is defined as follows:
 class Material:
     name: str
     thermal_conductivity: float | None = None
+    heat_capacity: float | None = None
+    density: float | None = None
     is_convection: bool = False
     convection_coef: float | None = None
 ```
 
 You can easily define more in materials.py and reference in a scenario file as needed.
-
-#### Probes
-
-A probe is defined as follows:
-
-```python
-@dataclass
-class Probe:
-    name: str
-    row: int
-    column: int
-    visual: str = "@@"
-```
-
-Ensure that every probe visual string has two characters in order to maintain
-even spacing.
-
-To use a probe in the scenario simply initialize one and place it in the probes
-list.
+Heat capacity and density are only required for transient cases.

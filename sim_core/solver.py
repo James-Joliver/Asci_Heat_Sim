@@ -108,9 +108,11 @@ class TransientSolver(Solver):
         steady_state_threshold: float,
         cell_dimensions: list[float],
         dt: float,
+        real_end_time: float = -1,
         convergence_threshold: float = 1e-6,
     ):
         super().__init__(cell_dimensions, convergence_threshold)
+        self.real_end_time = real_end_time
         self.dt = dt
         self.steady_state_threshold = steady_state_threshold
         self.step_complete = False

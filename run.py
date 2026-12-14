@@ -38,10 +38,13 @@ def run_steady_state(grid, solver):
 
 def run_transient(grid, solver):
     solver.conductance_calc(grid)
+    real_end_time = solver.real_end_time
     dt = solver.dt
     real_time = dt
     start_time = time.perf_counter()
-    while solver.is_converged == False:
+    while solver.is_converged == False and (
+        real_time <= real_end_time or real_end_time == -1
+    ):
         while solver.step_complete == False:
             solver.update_grid(grid)
 
@@ -50,7 +53,6 @@ def run_transient(grid, solver):
             [
                 f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
                 f"real time: {real_time:.2f}s",
-                f"length of colors: {len(grid.color_gradient)}",
             ],
         )
 
@@ -59,13 +61,22 @@ def run_transient(grid, solver):
 
     # Run when steady_state
     final_time = time.perf_counter() - start_time
-    grid.draw_grid(
-        [
-            f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
-            f"real time: {real_time:.2f}s",
-            f"Converged! ({(final_time):.3f}s calculation time)",
-        ],
-    )
+    if solver.is_converged:
+        grid.draw_grid(
+            [
+                f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
+                f"real time: {real_time:.2f}s",
+                f"Converged! ({(final_time):.3f}s calculation time)",
+            ],
+        )
+    else:
+        grid.draw_grid(
+            [
+                f"max temperature: {grid.max_T:.2f}  /   min temperature: {grid.min_T:.2f}",
+                f"real time: {real_time:.2f}s",
+                f"run_ended! ({(final_time):.3f}s calculation time)",
+            ],
+        )
 
 
 def list_scenarios():
