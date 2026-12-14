@@ -2,7 +2,7 @@ from materials import aluminum, stone_fiber_insulator, steel
 
 # from sim_core import Grid, GridSpec, Probe, SteadyStateSolver, ColorScheme
 from sim_core.grid import Grid
-from sim_core.models import GridSpec, Probe, ColorScheme
+from sim_core.models import GridData, Probe, ColorScheme
 from sim_core.solver import SteadyStateSolver
 
 
@@ -15,17 +15,17 @@ def setup():
     dy = 0.1
     dz = 0.1
 
-    probes = [Probe("Probe_1", 15, 10, "11")]
+    probes = [Probe("Probe_1", 15, 10, is_visible=False)]
     # probes = []
-    world_data = GridSpec(
+    grid_data = GridData(
         rows=ROWS,
         columns=COLUMNS,
         probes=probes,
         color_gradient=ColorScheme.magma,
     )
 
-    grid = Grid(world_data)
-    solver = SteadyStateSolver(convergence_threshold=1e-6, cell_dimensions=[dx, dy, dz])
+    grid = Grid(grid_data)
+    solver = SteadyStateSolver(cell_dimensions=[dx, dy, dz])
 
     # ==============================================================================
     #                           Add Cells

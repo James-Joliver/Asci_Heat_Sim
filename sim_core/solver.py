@@ -1,6 +1,7 @@
 class Solver:
-    # NOTE: Should I just have Solver own the grid or have it passed here every update?
-    def __init__(self, convergence_threshold: float, cell_dimensions):
+    def __init__(
+        self, cell_dimensions: list[float], convergence_threshold: float = 1e-6
+    ):
 
         self.convergence_threshold = convergence_threshold
         self.is_converged = False
@@ -39,6 +40,7 @@ class Solver:
                 self.min_T = min(self.min_T, current.temperature)
 
     def _calculate_conductance(self, current, other_cell):
+        """calculate the conductance for a cell"""
         if other_cell.is_convection:
             conductance = other_cell.conv_coef * self.dy * self.dz
         else:
@@ -92,24 +94,28 @@ class SteadyStateSolver(Solver):
             # Uniform temperature field
             self.is_converged = max_temp_diff <= self.convergence_threshold
         else:
+            # converged if the maximum difference in temp between frames (normalized by total temp range)
+            # is less than given number
             norm_max_temp_diff = max_temp_diff / temp_span
             self.is_converged = norm_max_temp_diff <= self.convergence_threshold
 
 
 class TransientSolver(Solver):
     def __init__(
-        self, convergence_threshold, steady_state_threshold, cell_dimensions, dt
+        self,
+        steady_state_threshold: float,
+        cell_dimensions: list[float],
+        dt: float,
+        convergence_threshold: float = 1e-6,
     ):
-        super().__init__(convergence_threshold, cell_dimensions)
+        super().__init__(cell_dimensions, convergence_threshold)
         self.dt = dt
         self.steady_state_threshold = steady_state_threshold
         self.step_complete = False
         self.frame_temp_p = 0
 
     def update_grid(self, grid):
-        # Update Each Cell
-        # diff_sum = 0.0
-        # temp_range = max(100, abs(self.max_T - self.min_T))
+        """Update Each Cell"""
         max_temp_diff = 0.0
         max_T = float("-inf")
         min_T = float("inf")
@@ -155,6 +161,7 @@ class TransientSolver(Solver):
         temp_span = max_T - min_T
         temp_span = temp_span if temp_span > 1e-10 else 1.0
 
+        # Check for convergence
         if (max_temp_diff / temp_span) <= self.convergence_threshold:
             self.step_complete = True
             max_frame_diff = 0.0

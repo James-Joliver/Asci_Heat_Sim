@@ -10,16 +10,16 @@ perfect_insulator = Material(
 
 
 class Grid:
-    def __init__(self, world_specs):
+    def __init__(self, grid_data):
         """Initialize Grid Object"""
 
-        self.probes = world_specs.probes
-        self.row = world_specs.rows + 2
-        self.column = world_specs.columns + 2
-        self.dimensions = [world_specs.dx, world_specs.dy, world_specs.dz]
+        self.probes = grid_data.probes
+        self.row = grid_data.rows + 2
+        self.column = grid_data.columns + 2
+        self.dimensions = [grid_data.dx, grid_data.dy, grid_data.dz]
         self.max_T = 0
         self.min_T = 0
-        self.color_gradient = world_specs.color_gradient
+        self.color_gradient = grid_data.color_gradient
 
         # Fill grid with empty insulator cells
         self.grid = [
@@ -30,6 +30,7 @@ class Grid:
             for _ in range(self.column)
         ]
 
+        # Build empty grid visual
         self.mini_grid_visual = [
             ["\033[48;5;16m \033[0m" for _ in range(self.column)]
             for _ in range(int(self.row / 2 + 0.5) + 1)
@@ -77,6 +78,7 @@ class Grid:
                 if (
                     1 <= probe.column < self.column - 1
                     and 1 <= probe.row < self.row - 1
+                    and probe.is_visible == True
                 ):
                     # If the row is odd it is a bottom cell, if it is even it is a top cell
                     if probe.row % 2 == 0:

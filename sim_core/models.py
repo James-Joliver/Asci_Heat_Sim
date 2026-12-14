@@ -6,7 +6,7 @@ class Probe:
     name: str
     row: int
     column: int
-    visual: str = "@@"  # Make sure this is two characters to maintain propper spacing
+    is_visible: float
 
 
 @dataclass
@@ -29,11 +29,8 @@ class ColorScheme:
 
 
 @dataclass
-class GridSpec:
+class GridData:
     rows: int
     columns: int
     probes: list[Probe] | None = None
     color_gradient: tuple = ColorScheme.magma
-    dx: float = 1
-    dy: float = 1
-    dz: float = 1

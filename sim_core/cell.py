@@ -1,6 +1,4 @@
 class Cell:
-    """Contains all required information that each cell needs"""
-
     def __init__(
         self,
         T_0,

@@ -1,16 +1,18 @@
 from materials import aluminum, stone_fiber_insulator, steel
-from sim_core import Grid, GridSpec, Probe, TransientSolver
+from sim_core import Grid, GridData, Probe, TransientSolver
 
 
 def setup():
+    ROWS = 50
+    COLUMNS = 50
+
     dx = 0.02
     dy = 0.02
     dz = 0.02
-    ROWS = 50
-    COLUMNS = 50
-    probes = [Probe("Probe1", 25, 25, "11")]
-    world_data = GridSpec(rows=ROWS, columns=COLUMNS, probes=probes)
-    grid = Grid(world_data)
+
+    probes = [Probe("Probe1", 25, 25, is_visible=True)]
+    grid_data = GridData(rows=ROWS, columns=COLUMNS, probes=probes)
+    grid = Grid(grid_data)
     solver = TransientSolver(
         convergence_threshold=1e-6,
         steady_state_threshold=5e-6,
