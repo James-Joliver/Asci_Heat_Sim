@@ -93,6 +93,7 @@ def main() -> None:
     if len(sys.argv) < 2:
         print("Usage: python run_sim.py <scenario_name>")
         list_scenarios()
+        print("\033[?25h")
         sys.exit(1)
 
     raw_arg = sys.argv[1]

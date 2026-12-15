@@ -77,20 +77,20 @@ class Grid:
                     and probe.is_visible == True
                 ):
                     # If the row is odd it is a bottom cell, if it is even it is a top cell
-                    if probe.row % 2 == 0:
-                        bottom_color = self._choose_visual(
-                            self.grid[probe.column][probe.row].temperature, step
-                        )
-                        self.mini_grid_visual[int(probe.row / 2) + 1][probe.column] = (
-                            f"\033[38;5;{probe_color};48;5;{bottom_color}m▀\033[0m"
-                        )
-                    else:
+                    if probe.row % 2 == 0:  # Even
                         top_color = self._choose_visual(
-                            self.grid[probe.column][probe.row].temperature, step
+                            self.grid[probe.column][probe.row - 1].temperature, step
                         )
-                        self.mini_grid_visual[int(probe.row / 2) + 1][probe.column] = (
-                            f"\033[38;5;{top_color};48;5;{probe_color}m▀\033[0m"
+                        self.mini_grid_visual[int((probe.row + 1) / 2)][
+                            probe.column
+                        ] = f"\033[38;5;{top_color};48;5;{probe_color}m▀\033[0m"
+                    else:  # Odd
+                        bottom_color = self._choose_visual(
+                            self.grid[probe.column][probe.row + 1].temperature, step
                         )
+                        self.mini_grid_visual[int((probe.row + 1) / 2)][
+                            probe.column
+                        ] = f"\033[38;5;{probe_color};48;5;{bottom_color}m▀\033[0m"
             # Probe temp read text
             for probe in self.probes:
                 probe_print = (
