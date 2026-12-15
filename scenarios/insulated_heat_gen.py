@@ -26,9 +26,9 @@ def setup():
     dz = 0.02
 
     probes = [
-        Probe("Center", 24, 25, is_visible=True),
-        Probe("Right Side of Insulator", 24, 32, is_visible=True),
-        Probe("Left Side of Insulator", 24, 18, is_visible=True),
+        Probe("Center", 25, 25, is_visible=True),
+        Probe("Right Side of Insulator", 25, 32, is_visible=True),
+        Probe("Left Side of Insulator", 25, 18, is_visible=True),
     ]
 
     grid_data = GridData(

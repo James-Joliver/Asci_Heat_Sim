@@ -20,9 +20,9 @@ def setup():
     dz = 0.02
 
     probes = [
-        Probe("TopRight", 2, COLUMNS - 2, is_visible=True),
+        Probe("TopRight", 2, COLUMNS - 1, is_visible=True),
         Probe("Middle", 25, 25, is_visible=True),
-        Probe("BottomLeft", ROWS - 3, 3, is_visible=True),
+        Probe("BottomLeft", ROWS - 1, 2, is_visible=True),
     ]
 
     grid_data = GridData(rows=ROWS, columns=COLUMNS, probes=probes)
