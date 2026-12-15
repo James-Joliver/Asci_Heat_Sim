@@ -12,14 +12,14 @@ with the following boundary conditions:
 
 
 def setup():
-    ROWS = 50
-    COLUMNS = 50
+    ROWS = 100
+    COLUMNS = 100
 
-    dx = 0.02
-    dy = 0.02
-    dz = 0.02
+    dx = 0.01
+    dy = 0.01
+    dz = 0.01
 
-    probes = [Probe("Probe1", 25, 25, is_visible=True)]
+    probes = [Probe("Probe1", 50, 50, is_visible=True)]
     grid_data = GridData(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(grid_data)
     solver = TransientSolver(
@@ -27,18 +27,20 @@ def setup():
         steady_state_threshold=5e-6,
         cell_dimensions=[dx, dy, dz],
         dt=1,
-        real_end_time=100,
+        real_end_time=3000,
     )
 
     # ==============================================================================
     #                           Add Cells
     # ==============================================================================
-    grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill Grid
+    grid.add_cell(1, 1, ROWS, COLUMNS, 50.0, aluminum)  # Fill Grid
 
     # Diagonal
-    grid.add_cell(1, COLUMNS, ROWS, COLUMNS, 10, aluminum, is_isothermal=True)  # R Wall
+    grid.add_cell(
+        1, COLUMNS, ROWS, COLUMNS, 100, aluminum, is_isothermal=True
+    )  # R Wall
     grid.add_cell(1, 1, ROWS, 1, 0.0, aluminum, is_isothermal=True)  # L Wall
     grid.add_cell(ROWS, 1, ROWS, COLUMNS, 0.0, aluminum, is_isothermal=True)  # Up wall
-    grid.add_cell(1, 1, 1, COLUMNS, 10, aluminum, is_isothermal=True)  # Down wall
+    grid.add_cell(1, 1, 1, COLUMNS, 100, aluminum, is_isothermal=True)  # Down wall
 
     return grid, solver

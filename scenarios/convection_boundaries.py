@@ -1,5 +1,5 @@
-from materials import air, steel
-from sim_core import Grid, GridData, Probe, SteadyStateSolver
+from materials import air, aluminum, stone_fiber_insulator, steel
+from sim_core import Grid, GridData, Probe, SteadyStateSolver, ColorScheme
 
 """
 This calculates the steady state temperature distribution of a 1mx1m flat aluminum plate 
@@ -12,16 +12,16 @@ with the following boundary conditions:
 
 
 def setup():
-    ROWS = 50
-    COLUMNS = 50
+    ROWS = 100
+    COLUMNS = 100
 
-    dx = 0.02
-    dy = 0.02
-    dz = 0.02
+    dx = 0.01
+    dy = 0.01
+    dz = 0.01
 
     probes = [
         Probe("TopRight", 2, COLUMNS - 1, is_visible=True),
-        Probe("Middle", 25, 25, is_visible=True),
+        Probe("Middle", 50, 50, is_visible=True),
         Probe("BottomLeft", ROWS - 1, 2, is_visible=True),
     ]
 
@@ -32,7 +32,7 @@ def setup():
     # ==============================================================================
     #                           Add Cells
     # ==============================================================================
-    grid.add_cell(1, 1, ROWS, COLUMNS, 5.5, steel)  # Fill Grid
+    grid.add_cell(1, 1, ROWS, COLUMNS, 5.00, steel)  # Fill Grid
 
     # Diagonal
     grid.add_cell(1, COLUMNS, ROWS, COLUMNS, 10.0, air, is_isothermal=True)  # R Wall

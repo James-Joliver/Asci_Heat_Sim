@@ -13,15 +13,15 @@ with the following boundary conditions:
 
 
 def setup():
-    ROWS = 50
-    COLUMNS = 50
+    ROWS = 100
+    COLUMNS = 100
 
-    dx = 0.02
-    dy = 0.02
-    dz = 0.02
+    dx = 0.01
+    dy = 0.01
+    dz = 0.01
 
     # Create Probes
-    probes = [Probe("Probe1", 25, 25, is_visible=True)]
+    probes = [Probe("Probe1", 25, 25, is_visible=False)]
     grid_data = GridData(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(grid_data)
     solver = SteadyStateSolver(cell_dimensions=[dx, dy, dz])

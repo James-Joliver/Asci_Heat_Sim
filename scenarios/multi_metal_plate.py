@@ -13,15 +13,15 @@ with the following conditions:
 
 
 def setup():
-    ROWS = 50
-    COLUMNS = 50
+    ROWS = 100
+    COLUMNS = 100
 
-    dx = 0.02
-    dy = 0.02
-    dz = 0.02
+    dx = 0.01
+    dy = 0.01
+    dz = 0.01
 
     # Create Probes
-    probes = [Probe("Probe_1", 25, 25, is_visible=True)]
+    probes = [Probe("Probe_1", 50, 50, is_visible=True)]
     world_data = GridData(rows=ROWS, columns=COLUMNS, probes=probes)
     grid = Grid(world_data)
     solver = SteadyStateSolver([dx, dy, dz])
@@ -29,10 +29,10 @@ def setup():
     # ==============================================================================
     #                           Add Cells
     # ==============================================================================
-    grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill Grid
+    grid.add_cell(1, 1, ROWS, COLUMNS, 50.0, aluminum)  # Fill Grid
     grid.add_cell(
-        15, 15, ROWS - 15, COLUMNS - 15, 0.0, stone_fiber_insulator
-    )  # Steel Center
+        25, 25, ROWS - 25, COLUMNS - 25, 50.0, stone_fiber_insulator
+    )  # Insulation Center
 
     # Diagonal
     grid.add_cell(

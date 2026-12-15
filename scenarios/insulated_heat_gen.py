@@ -18,17 +18,17 @@ the outside is cold relative to it. Pay close attention to the probes in this on
 
 def setup():
 
-    ROWS = 50
-    COLUMNS = 50
+    ROWS = 100
+    COLUMNS = 100
 
-    dx = 0.02
-    dy = 0.02
-    dz = 0.02
+    dx = 0.01
+    dy = 0.01
+    dz = 0.01
 
     probes = [
-        Probe("Center", 25, 25, is_visible=True),
-        Probe("Right Side of Insulator", 25, 32, is_visible=True),
-        Probe("Left Side of Insulator", 25, 18, is_visible=True),
+        Probe("Center", 50, 50, is_visible=True),
+        Probe("Right Side of Insulator", 50, 77, is_visible=True),
+        Probe("Left Side of Insulator", 50, 23, is_visible=True),
     ]
 
     grid_data = GridData(
@@ -47,10 +47,10 @@ def setup():
     grid.add_cell(1, 1, ROWS, COLUMNS, 0.0, aluminum)  # Fill grid with aluminum
 
     grid.add_cell(
-        19, 19, ROWS - 19, COLUMNS - 19, 0.0, stone_fiber_insulator
+        24, 24, ROWS - 24, COLUMNS - 24, 0.0, stone_fiber_insulator
     )  # Insulator
     grid.add_cell(
-        20, 20, ROWS - 20, COLUMNS - 20, 0.0, aluminum, q_dot=10
+        25, 25, ROWS - 25, COLUMNS - 25, 0.0, aluminum, q_dot=1000
     )  # Aluminum center with heat generation
 
     return grid, solver
